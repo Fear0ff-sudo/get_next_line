@@ -6,7 +6,7 @@
 /*   By: amanet <amanet@student.42nice.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 12:42:53 by amanet            #+#    #+#             */
-/*   Updated: 2026/12/10 22:35:40 by amanet           ###   ########.fr       */
+/*   Updated: 2026/12/11 12:55:42 by amanet           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 # define BUFFER_SIZE 42
 #endif
 
-void	ft_read(int fd, char *buffer)
+char	*ft_read(int fd, char *buffer)
 {
 	char	*temp;
 
@@ -30,6 +30,7 @@ void	ft_read(int fd, char *buffer)
 		buffer = ft_strjoin(buffer, temp);
 		free(temp);
 	}
+	return (buffer);
 	// printf("\n DEBUG buffer%s\n", buffer);
 }
 
@@ -40,7 +41,7 @@ char	*ft_to_next_line(int fd, char *buffer, char *res)
 	char	*temp;
 
 	j = 0;
-	ft_read(fd, buffer);
+	buffer = ft_read(fd, buffer);
 	if (ft_strchr(buffer, '\n'))
 	{
 		while (buffer[j] != '\n')
