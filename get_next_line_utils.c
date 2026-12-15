@@ -6,7 +6,7 @@
 /*   By: amanet <amanet@student.42nice.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 13:00:59 by amanet            #+#    #+#             */
-/*   Updated: 2026/12/10 21:06:07 by amanet           ###   ########.fr       */
+/*   Updated: 2026/12/15 16:05:10 by amanet           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 size_t	ft_strlen(const char *s)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
 	while (s[i])
@@ -25,20 +25,24 @@ size_t	ft_strlen(const char *s)
 char	*ft_strjoin(char const *s1, char const *s2)
 {
 	size_t	i;
+	size_t	len1;
+	size_t	len2;
 	char	*res;
 
-	i = 0;
-	res = malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2)) + 1);
+	len1 = ft_strlen(s1);
+	len2 = ft_strlen(s2);
+	res = malloc(sizeof(char) * (len1 + len2 + 1));
 	if (res == NULL)
 		return (NULL);
-	while (i < ft_strlen(s1))
+	i = 0;
+	while (i < len1)
 	{
 		res[i] = s1[i];
 		i++;
 	}
-	while (i < ft_strlen(s1) + ft_strlen(s2))
+	while (i < len1 + len2)
 	{
-		res[i] = s2[i - ft_strlen(s1)];
+		res[i] = s2[i - len1];
 		i++;
 	}
 	res[i] = '\0';
@@ -64,7 +68,7 @@ size_t	ft_strlcpy(char *dst, const char *src, size_t size)
 
 char	*ft_strchr(const char *s, int c)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
 	while (s[i] && s[i] != (char)c)
@@ -72,4 +76,25 @@ char	*ft_strchr(const char *s, int c)
 	if (s[i] == '\0' && (char)c != '\0')
 		return (NULL);
 	return ((char *)(s + i));
+}
+
+void	*ft_calloc(size_t nmemb, size_t size)
+{
+	void			*res;
+	unsigned char	*resp;
+	size_t			i;
+
+	i = 0;
+	if (nmemb != 0 && (nmemb * size) / nmemb != size)
+		return (NULL);
+	res = malloc(nmemb * size);
+	if (res == NULL)
+		return (NULL);
+	resp = (unsigned char *)res;
+	while (i < size * nmemb)
+	{
+		resp[i] = '\0';
+		i++;
+	}
+	return (res);
 }

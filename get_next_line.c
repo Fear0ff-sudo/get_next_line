@@ -6,7 +6,7 @@
 /*   By: amanet <amanet@student.42nice.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 12:42:53 by amanet            #+#    #+#             */
-/*   Updated: 2026/12/11 15:22:38 by amanet           ###   ########.fr       */
+/*   Updated: 2026/12/15 18:19:40 by amanet           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,117 +17,127 @@
 # define BUFFER_SIZE 42
 #endif
 
+static char	*ft_read_loop(int fd, char *buffer, char *temp)
+{
+	char	*joined;
+	ssize_t	bytes_read;
+
+	bytes_read = 1;
+	while (bytes_read > 0 && !ft_strchr(buffer, '\n'))
+	{
+		bytes_read = read(fd, temp, BUFFER_SIZE);
+		if (bytes_read < 0)
+		{
+			free(buffer);
+			return (NULL);
+		}
+		if (bytes_read == 0)
+			break ;
+		temp[bytes_read] = '\0';
+		joined = ft_strjoin(buffer, temp);
+		free(buffer);
+		buffer = joined;
+		if (!buffer)
+			return (NULL);
+	}
+	return (buffer);
+}
+
 char	*ft_read(int fd, char *buffer)
 {
 	char	*temp;
 
-	if (!buffer)
+	if (ft_strchr(buffer, '\n'))
+		return (buffer);
+	temp = malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!temp)
 	{
-		if (read(fd, buffer, BUFFER_SIZE) == 0)
-			return (NULL);
+		free(buffer);
+		return (NULL);
 	}
-	else if (!ft_strchr(buffer, '\n'))
-	{
-		temp = malloc(sizeof(char) * BUFFER_SIZE + 1);
-		if (read(fd, temp, BUFFER_SIZE) == 0)
-			return (NULL);
-		// printf("\nDEBUG read %zd\n", read(fd, temp, BUFFER_SIZE));
-		buffer = ft_strjoin(buffer, temp);
-		// printf("\n DEBUG buffer [%s]\n", buffer);
-		// printf("\n DEBUG temp [%s]\n", temp);
-		free(temp);
-
-	}
-	// printf("\n DEBUG buffer [%s]\n", buffer);
+	buffer = ft_read_loop(fd, buffer, temp);
+	free(temp);
 	return (buffer);
+}
 
+static char	*ft_split_line(char *buffer, char **res)
+{
+	size_t	j;
+	size_t	rest_len;
+	char	*temp;
+
+	j = 0;
+	while (buffer[j] != '\n')
+		j++;
+	j++;
+	*res = malloc(sizeof(char) * (j + 1));
+	if (!*res)
+	{
+		free(buffer);
+		return (NULL);
+	}
+	ft_strlcpy(*res, buffer, j + 1);
+	rest_len = ft_strlen(buffer + j);
+	temp = malloc(sizeof(char) * (rest_len + 1));
+	if (temp)
+		ft_strlcpy(temp, buffer + j, rest_len + 1);
+	free(buffer);
+	return (temp);
 }
 
 char	*ft_to_next_line(int fd, char *buffer, char **res)
 {
-	int		j;
-	char	*temp;
-
-	j = 0;
 	buffer = ft_read(fd, buffer);
-	// printf("\n DEBUG buffer [%s]\n", buffer);
-	if (buffer == NULL)
-		*res = NULL;
-	else if (ft_strchr(buffer, '\n'))
+	if (!buffer || buffer[0] == '\0')
 	{
-		while (buffer[j] != '\n')
-			j++;
-		j++;
-		ft_strlcpy(*res, buffer, j);
-		temp = malloc(sizeof(char) * ft_strlen(buffer + j));
-		ft_strlcpy(temp, buffer + j, ft_strlen(buffer + j) + 1);
-		// printf("\n DEBUG buffer+j [%s]\n", buffer + j);
-		// printf("\n DEBUG buffer [%s]\n", buffer);
-		// printf("\n DEBUG temp [%s]\n", temp);
 		free(buffer);
-		buffer = malloc(sizeof(char) * ft_strlen(temp) + 1);
-		ft_strlcpy(buffer, temp, ft_strlen(temp) + 1);
-		free(temp);
-		return (buffer);
+		*res = NULL;
+		return (NULL);
 	}
-	return (buffer);
+	if (ft_strchr(buffer, '\n'))
+		return (ft_split_line(buffer, res));
+	*res = buffer;
+	return (NULL);
 }
 
 char	*get_next_line(int fd)
 {
 	static char	*buffer;
-	char	*res;
+	char		*res;
 
-	// printf("\n DEBUG buffer [%s]\n", buffer);
-	res = malloc(sizeof(char) * BUFFER_SIZE + 1);
-	if (!res)
+	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	if (!buffer)
 	{
-		buffer = malloc(sizeof(char) * BUFFER_SIZE + 1);
+		buffer = ft_calloc(1, sizeof(char));
 		if (!buffer)
 			return (NULL);
 	}
+	res = NULL;
 	buffer = ft_to_next_line(fd, buffer, &res);
-	// printf("\n DEBUG res [%s]\n", res);
-	if (res == NULL)
-	{
-		free(buffer);
-		return (NULL);
-	}
 	return (res);
 }
 
+// #include <fcntl.h>
 
-#include <fcntl.h>
+// int	main(void)
+// {
+// 	int		fd;
+// 	char	*nl;
 
-int	main(void)
-{
-	int		fd;
-	char	*nl;
-
-	fd = open("get_next_line.h", O_RDONLY);
-	if (fd == -1)
-	{
-		printf("\nError while opening file.\n");
-		return (1);
-	}
-	nl = get_next_line(fd);
-	printf("%s\n", nl);
-	while (nl != NULL)
-	{
-		nl = get_next_line(fd);
-		printf("%s\n", nl);
-	}
-
-
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	// printf("%s\n", get_next_line(fd));
-	return (0);
-}
+// 	fd = open("get_next_line.c", O_RDONLY);
+// 	if (fd == -1)
+// 	{
+// 		printf("\nError while opening file.\n");
+// 		return (1);
+// 	}
+// 	nl = get_next_line(fd);
+// 	while (nl != NULL)
+// 	{
+// 		printf("%s", nl);
+// 		free(nl);
+// 		nl = get_next_line(fd);
+// 	}
+// 	close(fd);
+// 	return (0);
+// }
